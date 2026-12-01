@@ -1,12 +1,16 @@
+﻿@* Sends an unauthenticated visitor to /login, remembering the page they wanted via returnUrl. *@
 @inject NavigationManager Navigation
 
 @code {
     protected override void OnInitialized()
     {
+        // Current page relative to the site root, e.g. "cars".
         var returnUrl = Navigation.ToBaseRelativePath(Navigation.Uri);
+        // No returnUrl for the home page or when already on the login page.
         var target = string.IsNullOrEmpty(returnUrl) || returnUrl.StartsWith("login", StringComparison.OrdinalIgnoreCase)
             ? "login"
             : $"login?returnUrl={Uri.EscapeDataString(returnUrl)}";
+        // replace: true keeps the protected page out of the browser back history.
         Navigation.NavigateTo(target, replace: true);
     }
 }

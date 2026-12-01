@@ -1,20 +1,23 @@
-@implements IDisposable
+﻿@implements IDisposable
 @inject AuthService AuthService
 @inject ThemeService Theme
 @inject NavigationManager Navigation
 
+@* Top bar: date, dark mode toggle, signed-in user badge and logout button. *@
 <header class="topbar">
     <div class="text-body-secondary small d-none d-md-block">
         <i class="bi bi-calendar3 me-1"></i>@DateTime.Now.ToString("dddd, dd MMMM yyyy")
     </div>
 
     <div class="d-flex align-items-center gap-2 ms-auto">
+        @* Dark mode toggle (pinned to the bottom-left by CSS); the icon changes with the theme. *@
         <button class="btn btn-outline-secondary theme-toggle-fixed" type="button" @onclick="Theme.ToggleAsync"
                 title="@(Theme.IsDark ? "Switch to light mode" : "Switch to dark mode")"
                 aria-label="Toggle dark mode">
             <i class="bi @(Theme.IsDark ? "bi-sun" : "bi-moon-stars")"></i>
         </button>
 
+        @* Shows the logged-in user's initials, name and role (Admin/Staff) from the auth claims. *@
         <AuthorizeView Context="auth">
             <div class="d-flex align-items-center gap-2">
                 <span class="avatar">@Initials(auth.User)</span>
@@ -27,6 +30,7 @@
             </div>
         </AuthorizeView>
 
+        @* Logout clears the session and returns to the login page. *@
         <button class="btn btn-sm btn-outline-danger" type="button" @onclick="LogoutAsync">
             <i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline ms-1">Logout</span>
         </button>
@@ -34,8 +38,10 @@
 </header>
 
 @code {
+    // Subscribe so the icon updates when the theme changes.
     protected override void OnInitialized() => Theme.OnChange += HandleThemeChanged;
 
+    // JS interop (localStorage) is only available after the first render.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -44,12 +50,14 @@
         }
     }
 
+    // Ends the session, then goes to the login page with a "logged out" message.
     private async Task LogoutAsync()
     {
         await AuthService.LogoutAsync();
         Navigation.NavigateTo("login?loggedOut=true");
     }
 
+    // Builds the avatar text, e.g. "Front Desk Staff" becomes "FD".
     private static string Initials(ClaimsPrincipal user)
     {
         var name = user.FindFirst(ClaimTypes.GivenName)?.Value ?? user.Identity?.Name ?? "?";
@@ -57,7 +65,9 @@
         return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
     }
 
+    // Re-render on the UI thread when the theme changes.
     private void HandleThemeChanged() => InvokeAsync(StateHasChanged);
 
+    // Unsubscribe to avoid memory leaks when the component is removed.
     public void Dispose() => Theme.OnChange -= HandleThemeChanged;
 }

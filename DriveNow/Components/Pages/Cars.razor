@@ -202,8 +202,10 @@
     private Car? carToDelete;
     private bool isDeleting;
 
+    // Load data when the page opens.
     protected override Task OnInitializedAsync() => LoadAsync();
 
+    // Fetches cars and bookings in parallel. A bookings failure only shows a warning; a cars failure shows the "could not be loaded" state with Try again.
     private async Task LoadAsync()
     {
         isLoading = true;
@@ -243,6 +245,7 @@
 
     // ------------------------------------------------------------ Filtering
 
+    // Applies search, fuel filter, availability filter and sorting, in that order.
     private List<Car> FilteredCars
     {
         get
@@ -277,14 +280,18 @@
         }
     }
 
+    // Pagination: the cars shown on the current page.
     private IEnumerable<Car> PagedCars => FilteredCars.Skip((currentPage - 1) * PageSize).Take(PageSize);
 
+    // Sorts ascending or descending depending on the current sort direction.
     private IEnumerable<Car> Order<TKey>(IEnumerable<Car> query, Func<Car, TKey> key) =>
         sortAscending ? query.OrderBy(key) : query.OrderByDescending(key);
 
+    // True when any filter is set (controls the "Clear filters" link).
     private bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(AppState.CarSearchTerm) || AppState.ShowAvailableCarsOnly || !string.IsNullOrEmpty(AppState.CarFuelFilter);
 
+    // Filter handlers store the choice in AppState (remembered between pages) and return to page 1.
     private void OnSearchChanged(string value)
     {
         AppState.CarSearchTerm = value;
@@ -303,6 +310,7 @@
         currentPage = 1;
     }
 
+    // Resets every filter.
     private void ClearFilters()
     {
         AppState.CarSearchTerm = string.Empty;
@@ -311,12 +319,14 @@
         currentPage = 1;
     }
 
+    // Clicking a column header sorts by it; clicking again reverses the direction.
     private void SortBy(string column)
     {
         sortAscending = sortColumn != column || !sortAscending;
         sortColumn = column;
     }
 
+    // Renders a clickable table header with an arrow showing the sort direction.
     private RenderFragment SortHeader(string label, string column) => @<button type="button" class="btn btn-link p-0 text-reset fw-semibold text-decoration-none" @onclick="() => SortBy(column)">
         @label
         @if (sortColumn == column)
@@ -325,9 +335,11 @@
         }
     </button>;
 
+    // The booking currently in progress for a car, or null if there is none.
     private Booking? ActiveBookingFor(int carId) =>
         bookings.FirstOrDefault(b => b.CarId == carId && BookingRules.IsActive(b, DateTime.Now));
 
+    // Picks a Bootstrap icon and colour for each fuel type.
     private static string FuelIcon(string fuel) => fuel.ToLowerInvariant() switch
     {
         "electric" => "bi-lightning-charge text-success",
@@ -338,6 +350,7 @@
 
     // ----------------------------------------------------------- Add / Edit
 
+    // Role check used before every fleet change; shows an error if the user is not an Admin.
     private async Task<bool> EnsureAdminAsync(string action)
     {
         if ((await AuthState).User.IsInRole(AuthService.AdminRole))
@@ -349,6 +362,7 @@
         return false;
     }
 
+    // Opens the car form empty, for adding a new car.
     private async Task OpenAddForm()
     {
         if (!await EnsureAdminAsync("add cars"))
@@ -361,6 +375,7 @@
         showForm = true;
     }
 
+    // Opens the car form with a copy of the selected car, for editing.
     private async Task OpenEditForm(Car car)
     {
         if (!await EnsureAdminAsync("edit cars"))
@@ -373,12 +388,14 @@
         showForm = true;
     }
 
+    // Closes the form and discards the car being edited.
     private void CloseForm()
     {
         showForm = false;
         editingCar = null;
     }
 
+    // Validates business rules, then creates or updates the car through CarService.
     private async Task SaveCarAsync(Car car)
     {
         formError = null;
@@ -421,6 +438,7 @@
 
     // --------------------------------------------------------------- Delete
 
+    // Starts the delete flow: blocks cars with bookings, otherwise shows the confirmation modal.
     private void AskDelete(Car car)
     {
         pageError = null;
@@ -437,6 +455,7 @@
         carToDelete = car;
     }
 
+    // Runs after the user confirms: re-checks the Admin role, then deletes via CarService.
     private async Task DeleteCarAsync()
     {
         if (carToDelete is null)
@@ -477,6 +496,7 @@
 
     // --------------------------------------------------------------- Export
 
+    // Builds a CSV of the filtered cars and downloads it through JS interop.
     private async Task ExportCsvAsync()
     {
         var lines = new List<string> { "Id,RegistrationNumber,Make,Model,Year,DailyRate,FuelType,Status" };

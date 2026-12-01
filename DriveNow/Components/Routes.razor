@@ -1,6 +1,9 @@
+﻿@* Router: matches the URL to a page component and renders it inside MainLayout. *@
 <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
+        @* Renders the matched page; MainLayout enforces login for protected pages. *@
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        @* Moves keyboard focus to the page heading after navigation (accessibility). *@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>

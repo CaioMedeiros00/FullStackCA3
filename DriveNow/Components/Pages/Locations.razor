@@ -73,13 +73,18 @@ else
 }
 
 @code {
+    // All locations returned by the API (read-only data).
     private List<Location> locations = [];
+    // Text typed into the SearchBox.
     private string searchTerm = string.Empty;
+    // UI state: spinner while loading, friendly message if the API call fails.
     private bool isLoading = true;
     private string? error;
 
+    // Load data when the page opens.
     protected override Task OnInitializedAsync() => LoadAsync();
 
+    // Calls LocationService and stores either the data or an error message.
     private async Task LoadAsync()
     {
         isLoading = true;
@@ -96,6 +101,7 @@ else
         isLoading = false;
     }
 
+    // Case-insensitive search over name, address, city, county and phone; sorted by name.
     private List<Location> FilteredLocations
     {
         get

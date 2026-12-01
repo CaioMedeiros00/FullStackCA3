@@ -1,16 +1,20 @@
-using DriveNow.Models;
+﻿using DriveNow.Models;
 
 namespace DriveNow.Services;
 
 /// <summary>Talks to the Cars API (full CRUD).</summary>
 public class CarService(HttpClient http, ILogger<CarService> logger) : ApiServiceBase(http, logger)
 {
+    // Relative path appended to the HttpClient BaseAddress configured in Program.cs.
     private const string Endpoint = "cars";
 
+    // GET /cars - returns every car.
     public Task<ServiceResult<List<Car>>> GetCarsAsync() => GetAsync<List<Car>>(Endpoint);
 
+    // GET /cars/{id} - returns a single car.
     public Task<ServiceResult<Car>> GetCarAsync(int id) => GetAsync<Car>($"{Endpoint}/{id}");
 
+    // POST /cars - creates a car (the API assigns the Id). A 409 means the registration number already exists.
     public async Task<ServiceResult<Car>> CreateCarAsync(Car car)
     {
         car.Id = 0;
@@ -20,8 +24,10 @@ public class CarService(HttpClient http, ILogger<CarService> logger) : ApiServic
             : result;
     }
 
+    // PUT /cars/{id} - replaces an existing car.
     public Task<ServiceResult<Car>> UpdateCarAsync(Car car) => PutAsync($"{Endpoint}/{car.Id}", car);
 
+    // DELETE /cars/{id} - removes a car; the API answers 409 if the car has active bookings.
     public async Task<ServiceResult> DeleteCarAsync(int id)
     {
         var result = await DeleteAsync($"{Endpoint}/{id}");
@@ -34,6 +40,7 @@ public class CarService(HttpClient http, ILogger<CarService> logger) : ApiServic
         return result;
     }
 
+    // Flips a car's Available flag, keeping availability in sync with bookings.
     public async Task<ServiceResult> SetAvailabilityAsync(Car car, bool available)
     {
         if (car.Available == available)
@@ -41,6 +48,7 @@ public class CarService(HttpClient http, ILogger<CarService> logger) : ApiServic
             return ServiceResult.Ok();
         }
 
+        // Update a copy so the original only changes if the API call succeeds.
         var updated = car.Clone();
         updated.Available = available;
         var result = await UpdateCarAsync(updated);

@@ -1,14 +1,17 @@
-using DriveNow.Models;
+﻿using DriveNow.Models;
 
 namespace DriveNow.Services;
 
 /// <summary>Talks to the Locations API. Read-only by design: no create/edit/delete.</summary>
 public class LocationService(HttpClient http, ILogger<LocationService> logger) : ApiServiceBase(http, logger)
 {
+    // Relative path appended to the HttpClient BaseAddress configured in Program.cs.
     private const string Endpoint = "locations";
 
+    // GET /locations - returns every rental office.
     public Task<ServiceResult<List<Location>>> GetLocationsAsync() => GetAsync<List<Location>>(Endpoint);
 
+    // GET /locations/{id} - returns one location, falling back to the list if needed (see below).
     public async Task<ServiceResult<Location>> GetLocationAsync(int id)
     {
         var result = await GetAsync<Location>($"{Endpoint}/{id}");
