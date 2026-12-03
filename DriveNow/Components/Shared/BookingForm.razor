@@ -18,16 +18,14 @@
             <label for="car" class="form-label">Car <span class="text-danger">*</span></label>
             <InputSelect id="car" class="form-select" @bind-Value="Model.CarId">
                 <option value="0">-- Select a car --</option>
-                @foreach (var car in Cars.OrderBy(c => c.Make).ThenBy(c => c.Model))
+                @foreach (var car in Cars.Where(c => c.Available && !HasActiveBooking(c) || c.Id == Model.CarId).OrderBy(c => c.Make).ThenBy(c => c.Model))
                 {
-                    var outOfService = IsOutOfService(car);
-                    <option value="@car.Id" disabled="@outOfService">
-                        @car.Make @car.Model · @car.RegistrationNumber · @($"€{car.DailyRate:0.##}/day") @CarNote(car)
+                    <option value="@car.Id">
+                        @car.Make @car.Model · @car.RegistrationNumber · @($"€{car.DailyRate:0.##}/day")
                     </option>
                 }
             </InputSelect>
             <ValidationMessage For="() => Model.CarId" />
-            <div class="form-text">Cars marked "out of service" have been made unavailable by staff and cannot be booked.</div>
         </div>
 
         <div class="col-12">

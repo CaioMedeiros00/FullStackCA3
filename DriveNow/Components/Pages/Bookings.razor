@@ -1,4 +1,4 @@
-ï»¿@page "/bookings"
+@page "/bookings"
 @inject BookingService BookingService
 @inject CarService CarService
 @inject LocationService LocationService
@@ -18,46 +18,6 @@
 </PageHeader>
 
 <AppAlert Type="AlertType.Danger" Message="@pageError" Dismissible="true" OnDismiss="() => pageError = null" />
-
-@if (!isLoading && !loadFailed)
-{
-    @* Clearly show which vehicles are currently unavailable because of active bookings. *@
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-            <h2 class="h6 mb-0"><i class="bi bi-car-front me-2"></i>Vehicle availability</h2>
-            <span class="small text-body-secondary">@AvailableNowCount of @cars.Count available now</span>
-        </div>
-        <div class="card-body">
-            @if (cars.Count == 0)
-            {
-                <span class="text-body-secondary">No cars found. Add cars before creating bookings.</span>
-            }
-            else
-            {
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var car in cars.OrderBy(c => c.Make))
-                    {
-                        var active = ActiveBookingFor(car.Id);
-                        var css = active is not null ? "border-warning bg-warning-subtle" : car.Available ? "border-success bg-success-subtle" : "border-secondary bg-secondary-subtle";
-                        <div class="vehicle-chip border rounded-3 px-2 py-1 small @css"
-                             title="@(active is not null ? $"Booked by {active.CustomerName} until {active.EndDate:dd MMM yyyy}" : car.Available ? "Available" : "Unavailable (out of service)")">
-                            <span class="fw-semibold">@car.Make @car.Model</span>
-                            <span class="text-body-secondary">@car.RegistrationNumber</span>
-                            @if (active is not null)
-                            {
-                                <span class="ms-1"><i class="bi bi-lock-fill"></i> until @active.EndDate.ToString("dd MMM")</span>
-                            }
-                            else if (!car.Available)
-                            {
-                                <span class="ms-1"><i class="bi bi-slash-circle"></i> out of service</span>
-                            }
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-    </div>
-}
 
 <div class="card border-0 shadow-sm">
     <div class="card-body border-bottom">
@@ -137,11 +97,11 @@
                             </td>
                             <td class="d-none d-lg-table-cell small">@LocationName(booking.LocationId)</td>
                             <td class="text-nowrap">
-                                @booking.StartDate.ToString("dd MMM yyyy") â€“ @booking.EndDate.ToString("dd MMM yyyy")
+                                @booking.StartDate.ToString("dd MMM yyyy") – @booking.EndDate.ToString("dd MMM yyyy")
                                 <div class="small text-body-secondary">@BookingRules.RentalDays(booking) day(s)</div>
                             </td>
                             <td class="text-end d-none d-md-table-cell">
-                                @(car is null ? "â€”" : BookingRules.EstimatedCost(booking, car).ToString("C", Euro))
+                                @(car is null ? "—" : BookingRules.EstimatedCost(booking, car).ToString("C", Euro))
                             </td>
                             <td>
                                 <StatusBadge Text="@status.ToString()" Color="@StatusColor(status)" Icon="@StatusIcon(status)" />
@@ -300,7 +260,7 @@
     private Car? CarFor(int carId) => cars.FirstOrDefault(c => c.Id == carId);
 
     private string LocationName(int locationId) =>
-        locations.FirstOrDefault(l => l.Id == locationId)?.Name ?? (locationId > 0 ? $"Location #{locationId}" : "â€”");
+        locations.FirstOrDefault(l => l.Id == locationId)?.Name ?? (locationId > 0 ? $"Location #{locationId}" : "—");
 
     private Booking? ActiveBookingFor(int carId) =>
         bookings.FirstOrDefault(b => b.CarId == carId && BookingRules.IsActive(b, DateTime.Now));
@@ -309,8 +269,8 @@
 
     private string? DeleteDescription => bookingToDelete is null
         ? null
-        : $"{bookingToDelete.CustomerName} Â· {CarFor(bookingToDelete.CarId)?.DisplayName ?? $"Car #{bookingToDelete.CarId}"} Â· " +
-          $"{bookingToDelete.StartDate:dd MMM} â€“ {bookingToDelete.EndDate:dd MMM yyyy}";
+        : $"{bookingToDelete.CustomerName} · {CarFor(bookingToDelete.CarId)?.DisplayName ?? $"Car #{bookingToDelete.CarId}"} · " +
+          $"{bookingToDelete.StartDate:dd MMM} – {bookingToDelete.EndDate:dd MMM yyyy}";
 
     private static string StatusColor(BookingStatus status) => status switch
     {
