@@ -378,3 +378,43 @@ h1:focus {
     background-color: var(--bs-body-bg);
     box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .25);
 }
+
+/* Accessibility: skip link, visible keyboard focus, reduced motion */
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: .5rem;
+    z-index: 2000;
+    padding: .5rem 1rem;
+    background: var(--bs-primary);
+    color: #fff;
+    border-radius: .375rem;
+}
+.skip-link:focus {
+    left: .5rem;
+}
+.app-content:focus {
+    outline: none;
+}
+a:focus-visible,
+button:focus-visible,
+.nav-link:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 3px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+/* Keep the floating theme button from covering the last rows of content on small screens */
+@media (max-width: 991.98px) {
+    .app-content {
+        padding-bottom: 4.5rem;
+    }
+}

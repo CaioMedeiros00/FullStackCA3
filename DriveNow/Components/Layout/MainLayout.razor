@@ -7,10 +7,11 @@
 <AuthorizeView>
     <Authorized>
         <div class="app-shell">
+            <a class="skip-link" href="#main-content">Skip to main content</a>
             <NavMenu />
             <div class="app-main">
                 <TopBar />
-                <main class="app-content">
+                <main id="main-content" tabindex="-1" class="app-content">
                     @Body
                 </main>
                 <footer class="app-footer text-body-secondary small">
